@@ -1,0 +1,6 @@
+@Document_intelli_demo_api_HostAddress = http://localhost:5062
+
+GET {{Document_intelli_demo_api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

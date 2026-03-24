@@ -1,0 +1,75 @@
+<main class="chat-container">
+  <header class="chat-header">
+    <div class="model-selector">
+      <button 
+        [class.active]="selectedModel() === 'gemini'" 
+        (click)="setModel('gemini')">
+        Gemini
+      </button>
+      <button 
+        [class.active]="selectedModel() === 'grok'" 
+        (click)="setModel('grok')">
+        Grok
+      </button>
+    </div>
+    <p class="subtitle">{{ selectedModel() === 'gemini' ? 'Google Gemini AI' : 'x.ai Grok AI' }}</p>
+  </header>
+
+  <div class="chat-window">
+    <div class="messages">
+      @if (messages().length === 0) {
+        <div class="welcome-card">
+          <div class="welcome-logo">{{ selectedModel() === 'gemini' ? '✨' : '𝕏' }}</div>
+          <h2>How can I help you?</h2>
+          <p>Ask {{ selectedModel() === 'gemini' ? 'Gemini' : 'Grok' }} anything.</p>
+        </div>
+      }
+
+      @for (msg of messages(); track $index) {
+        <div class="message-wrapper" [class.user]="msg.sender === 'user'">
+          <div class="avatar">
+            {{ msg.sender === 'user' ? '' : (msg.model === 'gemini' ? '✨' : '𝕏') }}
+          </div>
+          <div class="message bubble-{{msg.sender}}">
+            @if (msg.html) {
+              <div [innerHTML]="msg.html" class="markdown-body"></div>
+            } @else {
+              {{ msg.text }}
+            }
+          </div>
+        </div>
+      }
+
+      @if (isLoading()) {
+        <div class="message-wrapper assistant">
+          <div class="avatar">{{ selectedModel() === 'gemini' ? '✨' : '𝕏' }}</div>
+          <div class="message bubble-assistant typing-indicator">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <footer class="chat-input-area">
+    <div class="input-wrapper">
+      <input 
+        type="text" 
+        [ngModel]="userInput()" 
+        (ngModelChange)="userInput.set($event)"
+        (keydown.enter)="sendMessage()"
+        placeholder="Message {{ selectedModel() === 'gemini' ? 'Gemini' : 'Grok' }}..."
+        [disabled]="isLoading()"
+      />
+      <button 
+        (click)="sendMessage()" 
+        [disabled]="isLoading() || !userInput().trim()"
+        class="send-button">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2L11 13"></path>
+          <path d="M22 2L15 22L11 13L2 9L22 2z"></path>
+        </svg>
+      </button>
+    </div>
+  </footer>
+</main>
